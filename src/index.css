@@ -94,7 +94,7 @@
 
 @layer components {
   .section-container {
-    @apply relative z-10 min-h-screen flex items-center justify-center px-6 py-20;
+    @apply relative z-10 min-h-screen flex items-center justify-center px-6 py-20 bg-background;
   }
 
   .text-display {
