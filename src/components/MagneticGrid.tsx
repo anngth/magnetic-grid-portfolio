@@ -107,11 +107,18 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
 
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
+
+      // Reset any previous transforms to avoid compounding scale on repeated resizes
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
       canvas.style.width = `${window.innerWidth}px`;
       canvas.style.height = `${window.innerHeight}px`;
-      ctx.scale(dpr, dpr);
+
+      // Use a single transform instead of repeated ctx.scale calls
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
       gridRef.current = initGrid(window.innerWidth, window.innerHeight);
     };
 
