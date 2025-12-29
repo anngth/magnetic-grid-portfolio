@@ -43,7 +43,11 @@ const projects: Project[] = [
   },
 ];
 
-const ProjectsSection = () => {
+interface ProjectsSectionProps {
+  onVisibilityChange?: (isVisible: boolean, text: string) => void;
+}
+
+const ProjectsSection = ({ onVisibilityChange }: ProjectsSectionProps) => {
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [activeProject, setActiveProject] = useState<number | null>(null);
@@ -53,6 +57,7 @@ const ProjectsSection = () => {
       ([entry]) => {
         const visible = entry.isIntersecting && entry.intersectionRatio > 0.3;
         setIsVisible(visible);
+        onVisibilityChange?.(visible, "PROJECTS");
       },
       { threshold: [0, 0.3, 0.5, 0.7, 1] }
     );
@@ -62,7 +67,7 @@ const ProjectsSection = () => {
     }
 
     return () => observer.disconnect();
-  }, []);
+  }, [onVisibilityChange]);
 
   return (
     <section id="projects" ref={sectionRef} className="section-container py-32">

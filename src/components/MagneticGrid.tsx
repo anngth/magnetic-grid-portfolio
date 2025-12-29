@@ -107,25 +107,16 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
 
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
-
-      // Reset any previous transforms to avoid compounding scale on repeated resizes
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
       canvas.style.width = `${window.innerWidth}px`;
       canvas.style.height = `${window.innerHeight}px`;
-
-      // Use a single transform instead of repeated ctx.scale calls
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
+      ctx.scale(dpr, dpr);
       gridRef.current = initGrid(window.innerWidth, window.innerHeight);
     };
 
     resize();
     window.addEventListener("resize", resize);
-    window.visualViewport?.addEventListener("resize", resize);
-    window.visualViewport?.addEventListener("scroll", resize);
 
     const handleMouseMove = (e: MouseEvent) => {
       mouseRef.current = { x: e.clientX, y: e.clientY };
@@ -146,17 +137,10 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
     window.addEventListener("click", handleClick);
 
     const animate = (time: number) => {
-      // Ensure we always draw in CSS pixels and don't accumulate transforms
-      const dpr = window.devicePixelRatio || 1;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.globalCompositeOperation = "source-over";
-
-      const width = canvas.width / dpr;
-      const height = canvas.height / dpr;
-
-      // Paint background every frame to prevent artifacts/ghosting on mobile scroll
-      ctx.fillStyle = "hsl(0, 0%, 3%)";
-      ctx.fillRect(0, 0, width, height);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      
+      ctx.clearRect(0, 0, width, height);
 
       // Update text points for morphing
       if (morphText && morphProgress > 0) {
@@ -261,8 +245,6 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
     return () => {
       cancelAnimationFrame(animationRef.current);
       window.removeEventListener("resize", resize);
-      window.visualViewport?.removeEventListener("resize", resize);
-      window.visualViewport?.removeEventListener("scroll", resize);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("click", handleClick);
     };

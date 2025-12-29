@@ -1,3 +1,4 @@
+import { useState, useCallback } from "react";
 import MagneticGrid from "@/components/MagneticGrid";
 import Navigation from "@/components/portfolio/Navigation";
 import HeroSection from "@/components/portfolio/HeroSection";
@@ -7,10 +8,18 @@ import ContactSection from "@/components/portfolio/ContactSection";
 import Footer from "@/components/portfolio/Footer";
 
 const Index = () => {
+  const [morphText, setMorphText] = useState("");
+  const [morphProgress, setMorphProgress] = useState(0);
+
+  const handleProjectsVisibility = useCallback((isVisible: boolean, text: string) => {
+    setMorphText(text);
+    setMorphProgress(isVisible ? 1 : 0);
+  }, []);
+
   return (
     <div className="relative min-h-screen">
       {/* Interactive Grid Background */}
-      <MagneticGrid />
+      <MagneticGrid morphText={morphText} morphProgress={morphProgress} />
 
       {/* Navigation */}
       <Navigation />
@@ -19,7 +28,7 @@ const Index = () => {
       <main className="relative z-10">
         <HeroSection />
         <AboutSection />
-        <ProjectsSection />
+        <ProjectsSection onVisibilityChange={handleProjectsVisibility} />
         <ContactSection />
       </main>
 
