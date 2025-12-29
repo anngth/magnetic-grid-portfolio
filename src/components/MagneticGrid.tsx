@@ -124,6 +124,8 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
 
     resize();
     window.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("scroll", resize);
 
     const handleMouseMove = (e: MouseEvent) => {
       mouseRef.current = { x: e.clientX, y: e.clientY };
@@ -144,10 +146,17 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
     window.addEventListener("click", handleClick);
 
     const animate = (time: number) => {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      
-      ctx.clearRect(0, 0, width, height);
+      // Ensure we always draw in CSS pixels and don't accumulate transforms
+      const dpr = window.devicePixelRatio || 1;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+
+      // Paint background every frame to prevent artifacts/ghosting on mobile scroll
+      ctx.fillStyle = "hsl(0, 0%, 3%)";
+      ctx.fillRect(0, 0, width, height);
 
       // Update text points for morphing
       if (morphText && morphProgress > 0) {
@@ -252,6 +261,8 @@ const MagneticGrid = ({ morphText = "", morphProgress = 0 }: MagneticGridProps) 
     return () => {
       cancelAnimationFrame(animationRef.current);
       window.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("scroll", resize);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("click", handleClick);
     };
